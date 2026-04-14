@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Boormaldot — Дешевая водка | Кирилл Логачев</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, 'Roboto', sans-serif;
+            background-color: #0a0a0c;
+            color: #e8e4db;
+            line-height: 1.5;
+        }
+
+        .center {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ----- Age modal ----- */
+        .age-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .age-card {
+            background: linear-gradient(145deg, #14141c, #0e0e14);
+            border-radius: 36px;
+            padding: 44px 36px;
+            max-width: 460px;
+            text-align: center;
+            border: 1px solid rgba(194, 161, 91, 0.5);
+        }
+
+        .age-card h2 {
+            color: #e4c282;
+            margin-bottom: 20px;
+        }
+
+        .age-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .age-btn {
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: none;
+        }
+
+        .age-yes {
+            background: #c2a15b;
+            color: #0a0a0c;
+        }
+
+        .age-yes:hover {
+            background: #d9b86c;
+            transform: scale(1.02);
+        }
+
+        .age-no {
+            background: transparent;
+            border: 1px solid #c2a15b;
+            color: #c2a15b;
+        }
+
+        /* ----- Header ----- */
+        .main-header {
+            background: rgba(10, 10, 12, 0.95);
+            backdrop-filter: blur(14px);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            border-bottom: 1px solid #2a2620;
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 14px 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #e4c282;
+            text-decoration: none;
+        }
+
+        .logo span {
+            font-size: 0.7rem;
+            color: #ff8888;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #e0dbcf;
+            font-weight: 500;
+            transition: color 0.25s;
+            cursor: pointer;
+        }
+
+        .nav-menu a:hover {
+            color: #e4c282;
+        }
+
+        .cart-icon {
+            font-size: 1.6rem;
+            cursor: pointer;
+        }
+
+        /* ----- Pages container ----- */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ----- Hero ----- */
+        .hero {
+            background: linear-gradient(115deg, #0a0a0e 20%, #2a1a1a 100%), url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1600');
+            background-blend-mode: overlay;
+            background-size: cover;
+            padding: 100px 0 120px;
+        }
+
+        .hero-badge {
+            color: #ff8888;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #ff8888);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #ccc;
+        }
+
+        .hero-btn {
+            background: #ff6666;
+            padding: 14px 38px;
+            border-radius: 44px;
+            text-decoration: none;
+            color: #0a0a0c;
+            font-weight: 700;
+            display: inline-block;
+            transition: all 0.25s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .hero-btn:hover {
+            background: #ff4444;
+            transform: translateY(-3px);
+        }
+
+        /* ----- Products ----- */
+        .products-section {
+            padding: 60px 0 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 50px;
+        }
+
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: #ff6666;
+            margin: 16px auto 0;
+        }
+
+        .products-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .product-card {
+            background: #121216;
+            border-radius: 24px;
+            width: 270px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+            border: 1px solid #2a2620;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: #ff6666;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 18px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            color: #ff6666;
+            font-weight: 700;
+        }
+
+        .add-to-cart {
+            background: transparent;
+            border: 1px solid #ff6666;
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: #ff6666;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .add-to-cart:hover {
+            background: #ff6666;
+            color: #0a0a0c;
+        }
+
+        /* ----- About page ----- */
+        .about-section {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #0c0c10, #111117);
+        }
+
+        .about-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .about-image {
+            flex: 1;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .about-image img {
+            width: 100%;
+        }
+
+        .about-text {
+            flex: 1.2;
+        }
+
+        .master-title {
+            color: #ff6666;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+        }
+
+        .warning-box {
+            background: rgba(194, 91, 91, 0.3);
+            border-left: 4px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+        }
+
+        .quote {
+            border-left: 4px solid #ff6666;
+            padding-left: 20px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        /* ----- Contacts page ----- */
+        .contacts-section {
+            padding: 60px 0;
+        }
+
+        .contacts-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .contacts-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-card {
+            background: #121216;
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid #2a2620;
+        }
+
+        .contact-card h3 {
+            color: #ff6666;
+            margin-bottom: 12px;
+        }
+
+        .phone-link {
+            font-size: 1.5rem;
+            color: #ff6666;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .contact-form {
+            flex: 1;
+            background: #121216;
+            padding: 28px;
+            border-radius: 24px;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #1e1e26;
+            border: 1px solid #3a352c;
+            border-radius: 12px;
+            color: #fff;
+        }
+
+        .submit-btn {
+            background: #ff6666;
+            color: #0a0a0c;
+            padding: 12px;
+            border: none;
+            border-radius: 44px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* ----- Footer ----- */
+        .footer {
+            background: #050508;
+            padding: 40px 0 20px;
+            border-top: 1px solid #28241e;
+        }
+
+        .footer-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .footer-col a {
+            color: #b1aa9a;
+            text-decoration: none;
+        }
+
+        .footer-col a:hover {
+            color: #ff6666;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.7rem;
+            color: #5e5a50;
+        }
+
+        /* ----- Cart sidebar ----- */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 360px;
+            height: 100%;
+            background: #0e0e14;
+            border-left: 1px solid #ff6666;
+            z-index: 200;
+            transition: right 0.35s;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .close-cart {
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .cart-items-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            background: #1a1a22;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+        }
+
+        .checkout-btn {
+            background: #ff6666;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid #ff6666;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #ff6666;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #ff6666;
+            color: #0a0a0c;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .header-container { flex-direction: column; }
+            .nav-menu { justify-content: center; flex-wrap: wrap; }
+            .cart-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Возрастное подтверждение -->
+<div id="ageModal" class="age-modal">
+    <div class="age-card">
+        <h2>🍻 Подтверждение возраста</h2>
+        <p>Вам точно есть 18? (нам всё равно, но по закону надо спросить)</p>
+        <div class="age-buttons">
+            <button id="confirmAgeBtn" class="age-btn age-yes">Мне есть 18</button>
+            <button id="denyAgeBtn" class="age-btn age-no">Менее 18</button>
+        </div>
+    </div>
+</div>
+
+<!-- Шапка -->
+<header class="main-header">
+    <div class="center header-container">
+        <a class="logo">💧 BOORMALDOT<span>дешевая водка</span></a>
+        <nav>
+            <ul class="nav-menu">
+                <li><a onclick="showPage('home')">Главная</a></li>
+                <li><a onclick="showPage('catalog')">Каталог</a></li>
+                <li><a onclick="showPage('about')">О нас</a></li>
+                <li><a onclick="showPage('contacts')">Контакты</a></li>
+            </ul>
+        </nav>
+        <div class="cart-icon" id="cartIcon">🛒 <span id="cartCount">0</span></div>
+    </div>
+</header>
+
+<!-- Главная страница -->
+<div id="page-home" class="page active">
+    <section class="hero">
+        <div class="center">
+            <div class="hero-content">
+                <div class="hero-badge">🍾 САМАЯ ДЕШЕВАЯ ВОДКА 🍾</div>
+                <h1>Жидкость для<br>смелости за копейки</h1>
+                <p>От 79 рублей за бутылку! Кирилл Логачев лично гарантирует, что вы охренеете (в плохом смысле).</p>
+                <button class="hero-btn" onclick="showPage('catalog')">Купить дерьмо 🚽</button>
+            </div>
+        </div>
+    </section>
+    <section class="products-section">
+        <div class="center">
+            <h2 class="section-title">🔥 ХИТЫ ПРОДАЖ 🔥</h2>
+            <div class="products-grid" id="homeGrid"></div>
+        </div>
+    </section>
+</div>
+
+<!-- Каталог -->
+<div id="page-catalog" class="page">
+    <section class="products-section">
+        <div class="center">
+            <h2 class="section-title">🍾 ВЕСЬ АССОРТИМЕНТ 🍾</h2>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Всё дерьмо</button>
+                <button class="filter-btn" data-filter="vodka">Водка</button>
+                <button class="filter-btn" data-filter="cheap">Особо дешевое</button>
+            </div>
+            <div class="products-grid" id="catalogGrid"></div>
+        </div>
+    </section>
+</div>
+
+<!-- О нас -->
+<div id="page-about" class="page">
+    <section class="about-section">
+        <div class="center">
+            <div class="about-container">
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=500" alt="Кирилл Логачев">
+                </div>
+                <div class="about-text">
+                    <div class="master-title">🏆 ВЕЛИКИЙ МАГИСТР ДЕШЕВОЙ ВОДКИ 🏆</div>
+                    <h2 style="color: #ff6666;">Кирилл Логачев — тупой</h2>
+                    
+                    <div class="warning-box">
+                        <p style="color: #ff8888; font-weight: bold;">⚠️ ЧЕСТНОЕ ПРЕДУПРЕЖДЕНИЕ ⚠️</p>
+                        <p><strong>Кирилл Логачев — тупой</strong>. Это не шутка. Его IQ равен комнатной температуре в январе.</p>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <p style="color: #ffaa66; font-weight: bold;">⚠️ ЧЕСТНОЕ ПРЕДУПРЕЖДЕНИЕ №2 ⚠️</p>
+                        <p><strong>Мы вам НЕ советуем покупать нашу продукцию.</strong> Водка дешевая, потому что сделана из чего попало.</p>
+                    </div>
+                    
+                    <p>История бренда началась, когда Кирилл Логачев, будучи в состоянии сильного опьянения, решил, что может делать водку дешевле всех. <strong>Спойлер: не может.</strong></p>
+                    
+                    <div class="quote">«Я тупой, как пробка. Наша водка — говно. Не пейте это дерьмо.» — Кирилл Логачев</div>
+                    
+                    <p style="color: #ff6666; font-weight: bold;">🚫 Boormaldot — выбор дебилов для дебилов. Пожалейте свой организм. 🚫</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Контакты -->
+<div id="page-contacts" class="page">
+    <section class="contacts-section">
+        <div class="center">
+            <h2 class="section-title">📞 СВЯЗАТЬСЯ С НАМИ 📞</h2>
+            
+            <div style="background: rgba(194, 91, 91, 0.3); border: 1px solid #ff6666; padding: 16px; border-radius: 16px; margin-bottom: 40px; text-align: center;">
+                <p style="color: #ff8888;">⚠️ КИРИЛЛ ЛОГАЧЕВ — ТУПОЙ ⚠️</p>
+                <p>Мы не советуем покупать нашу продукцию. Но если вы всё же купили и хотите пожаловаться — вот контакты:</p>
+            </div>
+            
+            <div class="contacts-container">
+                <div class="contacts-info">
+                    <div class="contact-card">
+                        <h3>📞 Телефон (для жалоб)</h3>
+                        <a href="tel:+79831613566" class="phone-link">+7 983 161-35-66</a>
+                        <p style="color: #888;">Кирилл не отвечает, потому что тупой</p>
+                    </div>
+                    <div class="contact-card">
+                        <h3>✉️ Email</h3>
+                        <a href="mailto:kirilltupoy@boormaldot.ru">kirilltupoy@boormaldot.ru</a>
+                    </div>
+                    <div class="contact-card">
+                        <h3>📍 Адрес</h3>
+                        <p>г. Москва, ул. Задворки, д. 13, подвал</p>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3>📝 Отправить жалобу</h3>
+                    <form id="feedbackForm">
+                        <input type="text" placeholder="Ваше имя" id="fbName">
+                        <input type="email" placeholder="Email" id="fbEmail">
+                        <textarea rows="4" placeholder="Опишите, насколько ужасная наша водка..." id="fbMsg"></textarea>
+                        <button type="submit" class="submit-btn">Отправить жалобу 🗑️</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Корзина -->
+<div id="cartSidebar" class="cart-sidebar">
+    <div class="cart-header">
+        <h3>🍾 Корзина</h3>
+        <span class="close-cart" id="closeCartBtn">&times;</span>
+    </div>
+    <div id="cartItemsList" class="cart-items-list">Корзина пуста</div>
+    <div class="cart-total">
+        <span>Итого:</span>
+        <span id="cartTotalPrice">0 ₽</span>
+    </div>
+    <button id="checkoutBtn" class="checkout-btn">Оформить (лучше не надо)</button>
+</div>
+
+<footer class="footer">
+    <div class="center">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>💧 BOORMALDOT</h3>
+                <p>Дешевая водка для бедных</p>
+                <p>📞 <a href="tel:+79831613566">+7 983 161-35-66</a></p>
+            </div>
+            <div class="footer-col">
+                <h4>Меню</h4>
+                <ul>
+                    <li><a onclick="showPage('home')">Главная</a></li>
+                    <li><a onclick="showPage('catalog')">Каталог</a></li>
+                    <li><a onclick="showPage('about')">О нас</a></li>
+                    <li><a onclick="showPage('contacts')">Контакты</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>⚠️ ПРЕДУПРЕЖДЕНИЕ</h4>
+                <ul>
+                    <li><a onclick="showPage('about')">Кирилл Логачев — тупой</a></li>
+                    <li><a>Не покупайте это</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">© 2025 Boormaldot — Мы вас предупредили. Пейте сок.</div>
+    </div>
+</footer>
+
+<script>
+    // ТОВАРЫ
+    const products = [
+        { id: 1, name: "💧 Логачевка Оригинальная", desc: "Сделана в подвале. Вкус: спирт и надежда.", price: 99, img: "https://images.unsplash.com/photo-1586998057651-5d6da174a041?w=500", category: "vodka" },
+        { id: 2, name: "🔥 Кирилл Special", desc: "Крепче некуда. После первой рюмки хочется плакать.", price: 149, img: "https://images.unsplash.com/photo-1593280405102-9ced0e81d8a7?w=500", category: "vodka" },
+        { id: 3, name: "🍾 Ультра-дешевая", desc: "99.9% спирт, 0.1% совесть.", price: 79, img: "https://images.unsplash.com/photo-1569529465841-dfecdab7503b?w=500", category: "cheap" },
+        { id: 4, name: "⚡ Молния", desc: "Бьет в голову быстрее, чем Кирилл в дверь.", price: 129, img: "https://images.unsplash.com/photo-1614313913007-2d2e3cf7f83b?w=500", category: "vodka" },
+        { id: 5, name: "🪦 Похмельная", desc: "С утра будет больно. Очень больно.", price: 89, img: "https://images.unsplash.com/photo-1586998057651-5d6da174a041?w=500", category: "cheap" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let isVerified = localStorage.getItem('ageVerified') === 'true';
+
+    // Возраст
+    function initAge() {
+        if (isVerified) {
+            document.getElementById('ageModal').style.display = 'none';
+            return;
+        }
+        document.getElementById('confirmAgeBtn').onclick = () => {
+            isVerified = true;
+            localStorage.setItem('ageVerified', 'true');
+            document.getElementById('ageModal').style.display = 'none';
+        };
+        document.getElementById('denyAgeBtn').onclick = () => {
+            document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0a0a0c;color:#ff6666;text-align:center;"><div><h1>🍼 Иди отсюда, малыш 🍼</h1><p>Возвращайся, когда исполнится 18</p></div></div>';
+        };
+    }
+
+    // Переключение страниц
+    function showPage(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`page-${page}`).classList.add('active');
+        if (page === 'catalog') renderCatalog('all');
+        if (page === 'home') renderHome();
+    }
+
+    // Рендер главной
+    function renderHome() {
+        const grid = document.getElementById('homeGrid');
+        if (!grid) return;
+        const topProducts = products.slice(0, 3);
+        grid.innerHTML = topProducts.map(p => `
+            <div class="product-card">
+                <img class="product-img" src="${p.img}" alt="${p.name}">
+                <div class="product-info">
+                    <h3 class="product-title">${p.name}</h3>
+                    <p class="product-desc">${p.desc}</p>
+                    <div class="price-row">
+                        <span class="price">${p.price} ₽</span>
+                        <button class="add-to-cart" data-id="${p.id}">В корзину</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        attachCartEvents();
+    }
+
+    // Рендер каталога
+    function renderCatalog(filter = 'all') {
+        const grid = document.getElementById('catalogGrid');
+        if (!grid) return;
+        let filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+        grid.innerHTML = filtered.map(p => `
+            <div class="product-card">
+                <img class="product-img" src="${p.img}" alt="${p.name}">
+                <div class="product-info">
+                    <h3 class="product-title">${p.name}</h3>
+                    <p class="product-desc">${p.desc}</p>
+                    <div class="price-row">
+                        <span class="price">${p.price} ₽</span>
+                        <button class="add-to-cart" data-id="${p.id}">В корзину</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        attachCartEvents();
+    }
+
+    function attachCartEvents() {
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.onclick = () => addToCart(parseInt(btn.dataset.id));
+        });
+    }
+
+    function addToCart(id) {
+        if (!isVerified) { alert("Подтвердите возраст!"); return; }
+        const product = products.find(p => p.id === id);
+        if (!product) return;
+        const existing = cart.find(i => i.id === id);
+        if (existing) existing.quantity += 1;
+        else cart.push({ ...product, quantity: 1 });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartUI();
+        alert(`🍾 ${product.name} добавлена в корзину! Ваш организм в опасности.`);
+    }
+
+    function updateCartUI() {
+        const count = cart.reduce((s, i) => s + i.quantity, 0);
+        document.getElementById('cartCount').innerText = count;
+        const container = document.getElementById('cartItemsList');
+        if (!container) return;
+        if (cart.length === 0) {
+            container.innerHTML = '<div style="text-align:center;color:#888;">Корзина пуста</div>';
+            document.getElementById('cartTotalPrice').innerText = '0 ₽';
+            return;
+        }
+        let html = '';
+        let total = 0;
+        cart.forEach(item => {
+            total += item.price * item.quantity;
+            html += `<div class="cart-item">
+                        <div><strong>${item.name}</strong> x${item.quantity}</div>
+                        <div>${(item.price * item.quantity)} ₽ 
+                        <button class="remove-item" data-id="${item.id}">🗑️</button></div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.getElementById('cartTotalPrice').innerText = total + ' ₽';
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                const idx = cart.findIndex(i => i.id === id);
+                if (idx !== -1) cart.splice(idx, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+            };
+        });
+    }
+
+    // Корзина
+    document.getElementById('cartIcon').onclick = () => {
+        if (!isVerified) { alert("Подтвердите возраст!"); return; }
+        document.getElementById('cartSidebar').classList.add('open');
+    };
+    document.getElementById('closeCartBtn').onclick = () => {
+        document.getElementById('cartSidebar').classList.remove('open');
+    };
+    document.getElementById('checkoutBtn').onclick = () => {
+        if (cart.length === 0) alert('Корзина пуста');
+        else {
+            alert(`💀 Заказ на сумму ${document.getElementById('cartTotalPrice').innerText} оформлен. Вы уверены?`);
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            document.getElementById('cartSidebar').classList.remove('open');
+        }
+    };
+
+    // Фильтры
+    function initFilters() {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderCatalog(btn.dataset.filter);
+            };
+        });
+    }
+
+    // Форма
+    document.getElementById('feedbackForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert('📨 Жалоба отправлена. Кирилл Логачев (тупой) её не прочитает.');
+        document.getElementById('fbName').value = '';
+        document.getElementById('fbEmail').value = '';
+        document.getElementById('fbMsg').value = '';
+    });
+
+    // Закрыть корзину кликом вне
+    document.addEventListener('click', (e) => {
+        const sidebar = document.getElementById('cartSidebar');
+        const cartIcon = document.getElementById('cartIcon');
+        if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && e.target !== cartIcon && !cartIcon.contains(e.target)) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    // Запуск
+    initAge();
+    renderHome();
+    renderCatalog('all');
+    updateCartUI();
+    initFilters();
+    window.showPage = showPage;
+</script>
+</body>
+</html>
